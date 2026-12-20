@@ -7,6 +7,20 @@
 # Description : Database Server Configuration (db01)
 # ==========================================================
 
+
+# ================= LOGGING CONFIGURATION =================
+
+LOG_DIR="/var/log/vprofile"
+LOG_FILE="$LOG_DIR/database-$(date +%Y-%m-%d_%H-%M-%S).log"
+
+mkdir -p "$LOG_DIR"
+
+# Capture standard output and error output
+exec > >(tee -a "$LOG_FILE") 2>&1
+
+# ============================================================
+
+
 DATABASE_PASS="admin123"
 
 sudo yum install epel-release -y
