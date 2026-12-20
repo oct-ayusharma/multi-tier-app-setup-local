@@ -1,19 +1,18 @@
 Vagrant.configure("2") do |config|
     config.hostmanager.enabled = true
-    config.hostmanger.manage_host = true
+    config.hostmanager.manage_host = true
 
 ### DB VM ###
 # ==========================================================
 # DATABASE SERVER CONFIGURATION (db01)
 # Service  : MariaDB
-# Role     : Database Management and Persistent Data Storage
 # OS       : CentOS Stream 9
 # Provider : VirtualBox
 # ==========================================================
 
 config.vm.define "db01" do |db01|
     # Specify the operating system image
-    db01.vm.box = "centos/stream9"
+    db01.vm.box = "generic/centos9s"
     # Assign the virtual machine hostname
     db01.vm.hostname = "db01"
     # Disable automatic box update checks
@@ -30,7 +29,7 @@ config.vm.define "db01" do |db01|
         # Assign a descriptive virtual machine name
         vb.name = "VProfile-DB01"
         # Allocate RAM in MB
-        vb.memory = 1024
+        vb.memory = 256
         # Allocate virtual CPU cores
         vb.cpus = 1
         # Run virtual machine in headless mode
@@ -49,6 +48,55 @@ config.vm.define "db01" do |db01|
         vb.customize ["modifyvm", :id, "--draganddrop", "bidirectional"]
     end
     db01.vm.provision "shell", path: "mysql.sh"
+end
+
+
+### MemCache VM ###
+# ==========================================================
+# MEMCACHE CONFIGURATION (mc01)
+# Service  : Memcache
+# OS       : CentOS Stream 9
+# Provider : VirtualBox
+# ==========================================================
+
+config.vm.define "mc01" do |mc01|
+    # Specify the operating system image
+    mc01.vm.box = "generic/centos9s"
+    # Assign the virtual machine hostname
+    mc01.vm.hostname = "mc01"
+    # Disable automatic box update checks
+    mc01.vm.box_check_update = false
+    # Configure private network with static IP address
+    mc01.vm.network "private_network", ip: "192.168.2.15", netmask: "255.255.255.0"
+    # Set virtual machine boot timeout (seconds)
+    mc01.vm.boot_timeout = 600
+    # Configure SSH connection settings
+    mc01.ssh.insert_key = true
+    mc01.ssh.keep_alive = true
+    # VirtualBox provider configuration
+    mc01.vm.provider "virtualbox" do |vb|
+        # Assign a descriptive virtual machine name
+        vb.name = "VProfile-MC01"
+        # Allocate RAM in MB
+        vb.memory = 256
+        # Allocate virtual CPU cores
+        vb.cpus = 1
+        # Run virtual machine in headless mode
+        vb.gui = false
+        # Enable advanced interrupt controller
+        vb.customize ["modifyvm", :id, "--ioapic", "on"]
+        # Configure hardware clock to UTC
+        vb.customize ["modifyvm", :id, "--rtcuseutc", "on"]
+        # Allocate video memory in MB
+        vb.customize ["modifyvm", :id, "--vram", "16"]
+        # Disable unnecessary audio hardware
+        vb.customize ["modifyvm", :id, "--audio-enabled", "off"]
+        # Disable shared clipboard
+        vb.customize ["modifyvm", :id, "--clipboard-mode", "bidirectional"]
+        # Disable drag-and-drop functionality
+        vb.customize ["modifyvm", :id, "--draganddrop", "bidirectional"]
+    end
+    mc01.vm.provision "shell", path: "memcache.sh"
 end
 
 end
