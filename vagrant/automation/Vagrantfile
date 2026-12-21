@@ -99,4 +99,53 @@ config.vm.define "mc01" do |mc01|
     mc01.vm.provision "shell", path: "memcache.sh"
 end
 
+### RabbitMQ VM ###
+# ==========================================================
+# RabbitMQ CONFIGURATION (rmq01)
+# Service  : RabbitMQ
+# OS       : CentOS Stream 9
+# Provider : VirtualBox
+# ==========================================================
+
+config.vm.define "rmq01" do |rmq01|
+    # Specify the operating system image
+    rmq01.vm.box = "generic/centos9s"
+    # Assign the virtual machine hostname
+    rmq01.vm.hostname = "rmq01"
+    # Disable automatic box update checks
+    rmq01.vm.box_check_update = false
+    # Configure private network with static IP address
+    rmq01.vm.network "private_network", ip: "192.168.2.15", netmask: "255.255.255.0"
+    # Set virtual machine boot timeout (seconds)
+    rmq01.vm.boot_timeout = 600
+    # Configure SSH connection settings
+    rmq01.ssh.insert_key = true
+    rmq01.ssh.keep_alive = true
+    # VirtualBox provider configuration
+    rmq01.vm.provider "virtualbox" do |vb|
+        # Assign a descriptive virtual machine name
+        vb.name = "VProfile-RMQ01"
+        # Allocate RAM in MB
+        vb.memory = 256
+        # Allocate virtual CPU cores
+        vb.cpus = 1
+        # Run virtual machine in headless mode
+        vb.gui = false
+        # Enable advanced interrupt controller
+        vb.customize ["modifyvm", :id, "--ioapic", "on"]
+        # Configure hardware clock to UTC
+        vb.customize ["modifyvm", :id, "--rtcuseutc", "on"]
+        # Allocate video memory in MB
+        vb.customize ["modifyvm", :id, "--vram", "16"]
+        # Disable unnecessary audio hardware
+        vb.customize ["modifyvm", :id, "--audio-enabled", "off"]
+        # Disable shared clipboard
+        vb.customize ["modifyvm", :id, "--clipboard-mode", "bidirectional"]
+        # Disable drag-and-drop functionality
+        vb.customize ["modifyvm", :id, "--draganddrop", "bidirectional"]
+    end
+    rmq01.vm.provision "shell", path: "rabbitmq.sh"
+end
+
+
 end
