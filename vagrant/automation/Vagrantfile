@@ -147,5 +147,53 @@ config.vm.define "rmq01" do |rmq01|
     rmq01.vm.provision "shell", path: "rabbitmq.sh"
 end
 
+### Tomcat VM ###
+# ==========================================================
+# Tomcat CONFIGURATION (rmq01)
+# Service  : Tomcat
+# OS       : CentOS Stream 9
+# Provider : VirtualBox
+# ==========================================================
+
+config.vm.define "app01" do |app01|
+    # Specify the operating system image
+    app01.vm.box = "generic/centos9s"
+    # Assign the virtual machine hostname
+    app01.vm.hostname = "app01"
+    # Disable automatic box update checks
+    app01.vm.box_check_update = false
+    # Configure private network with static IP address
+    rmq01.vm.network "private_network", ip: "192.168.2.16", netmask: "255.255.255.0"
+    # Set virtual machine boot timeout (seconds)
+    app01.vm.boot_timeout = 600
+    # Configure SSH connection settings
+    app01.ssh.insert_key = true
+    app01.ssh.keep_alive = true
+    # VirtualBox provider configuration
+    app01.vm.provider "virtualbox" do |vb|
+        # Assign a descriptive virtual machine name
+        vb.name = "VProfile-APP01"
+        # Allocate RAM in MB
+        vb.memory = 800
+        # Allocate virtual CPU cores
+        vb.cpus = 1
+        # Run virtual machine in headless mode
+        vb.gui = false
+        # Enable advanced interrupt controller
+        vb.customize ["modifyvm", :id, "--ioapic", "on"]
+        # Configure hardware clock to UTC
+        vb.customize ["modifyvm", :id, "--rtcuseutc", "on"]
+        # Allocate video memory in MB
+        vb.customize ["modifyvm", :id, "--vram", "16"]
+        # Disable unnecessary audio hardware
+        vb.customize ["modifyvm", :id, "--audio-enabled", "off"]
+        # Disable shared clipboard
+        vb.customize ["modifyvm", :id, "--clipboard-mode", "bidirectional"]
+        # Disable drag-and-drop functionality
+        vb.customize ["modifyvm", :id, "--draganddrop", "bidirectional"]
+    end
+    app01.vm.provision "shell", path: "app.sh"
+end
+
 
 end
